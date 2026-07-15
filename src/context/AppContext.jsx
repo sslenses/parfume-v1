@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 import { initialProducts, initialOrders } from '../data/perfumeData';
+import { translations } from '../data/translations';
 
 const AppContext = createContext();
 
@@ -18,8 +19,27 @@ export const AppProvider = ({ children }) => {
   const [orders, setOrders] = useState(initialOrders);
   const [activeOrder, setActiveOrder] = useState(null);
 
+  const [currency, setCurrency] = useState('IDR');
+  const [language, setLanguage] = useState('ID');
+
+  const formatPrice = (amountInUSD) => {
+    const num = Number(amountInUSD) || 0;
+    if (currency === 'IDR') {
+      return `Rp ${Math.round(num * 16000).toLocaleString('id-ID')}`;
+    }
+    if (currency === 'EUR') {
+      return `€${(num * 0.92).toFixed(2)}`;
+    }
+    return `$${num.toFixed(2)}`;
+  };
+
+  const t = (key) => {
+    return translations[language]?.[key] || translations['EN']?.[key] || key;
+  };
+
   // Scent Concierge state
   const [isConciergeOpen, setIsConciergeOpen] = useState(false);
+  const [activeCustomFormula, setActiveCustomFormula] = useState(null);
   const [conciergeMessages, setConciergeMessages] = useState([
     {
       id: 'msg-welcome',
@@ -225,6 +245,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const applyFormulaToBlender = (formula) => {
+    setActiveCustomFormula(formula);
     setIsConciergeOpen(false);
     const element = document.getElementById('custom-blender');
     if (element) {
@@ -273,7 +294,14 @@ export const AppProvider = ({ children }) => {
         setIsConciergeOpen,
         conciergeMessages,
         sendConciergeMessage,
-        applyFormulaToBlender
+        applyFormulaToBlender,
+        activeCustomFormula,
+        currency,
+        setCurrency,
+        language,
+        setLanguage,
+        formatPrice,
+        t
       }}
     >
       {children}

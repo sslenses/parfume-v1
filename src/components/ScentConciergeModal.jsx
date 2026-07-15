@@ -14,6 +14,7 @@ export default function ScentConciergeModal() {
 
   const [inputVal, setInputVal] = useState('');
   const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
 
   const scrollToBottom = () => {
     if (messagesEndRef.current) {
@@ -24,8 +25,22 @@ export default function ScentConciergeModal() {
   useEffect(() => {
     if (isConciergeOpen) {
       scrollToBottom();
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
     }
   }, [conciergeMessages, isConciergeOpen]);
+
+  // Keyboard shortcut: Close on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isConciergeOpen) {
+        setIsConciergeOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isConciergeOpen, setIsConciergeOpen]);
 
   const handleSend = (e) => {
     e.preventDefault();
@@ -550,6 +565,7 @@ export default function ScentConciergeModal() {
           }}
         >
           <input
+            ref={inputRef}
             type="text"
             placeholder="Ask Scent Concierge about notes, mood..."
             value={inputVal}
